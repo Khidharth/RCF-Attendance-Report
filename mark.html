@@ -58,6 +58,7 @@
     .center{text-align:center} .icon{width:64px;height:64px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;font-size:1.9rem;border:2px solid}
     .icon-ok{background:var(--success-bg);color:var(--success);border-color:var(--success)}
     .icon-stop{background:var(--surface-2);color:var(--gold);border-color:var(--gold)}
+    #wa-checkin:not(:empty){margin-bottom:18px}
     .site-footer{padding:18px 0;text-align:center;color:var(--text-muted);font-size:.9rem;background:var(--surface);border-top:1px solid var(--border)}
     .site-footer p{margin:2px 0}
   </style>
@@ -114,6 +115,7 @@
       <div class="icon icon-ok" aria-hidden="true">✓</div>
       <h2 id="done-title">You are marked present</h2>
       <p id="done-text" class="muted"></p>
+      <div id="wa-checkin"></div>
       <button id="done-again" type="button" class="btn btn-secondary">Mark another person</button>
     </section>
   </main>
@@ -122,6 +124,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="whatsapp-card.js"></script>
   <script>
     var config = window.RCF_CONFIG || {};
     var $ = function (id) { return document.getElementById(id); };
@@ -185,6 +188,7 @@
         if (d.ok) {
           $("done-title").textContent = d.already ? "You are already marked present" : "You are marked present";
           $("done-text").textContent = (d.name ? d.name + ", " : "") + "thank you for worshipping with us. Enjoy the service!";
+          if (window.RCFWhatsApp) RCFWhatsApp.mount($("wa-checkin"), "checkin");   // WhatsApp group card (hidden for 7 days after a tap)
           show("v-done");
         } else if (d.code === "ended") { stop("This service has ended", "Marking is now closed. If you were present, please tell a church worker and they will help you."); }
         else if (d.code === "no_service") { stop("No service yet", "Marking opens when a church worker starts today's service."); }
