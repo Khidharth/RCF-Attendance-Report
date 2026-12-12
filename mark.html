@@ -96,6 +96,11 @@
       <p id="svc-line" class="svc-pill"></p>
       <p class="muted">Type the name and phone number you registered with.</p>
       <div id="form-error" class="alert alert-error" role="alert" hidden></div>
+      <div id="not-found" class="alert alert-error" role="alert" hidden>
+        <strong>Sorry, your name was not found.</strong> Kindly register here.
+        <a class="btn btn-primary btn-block" href="index.html#register" style="margin-top:12px">Register here</a>
+        <p style="margin:10px 0 0;font-size:.9rem">You will be marked present automatically when you register while the service is open. If you think you are already registered, check your name and phone number, or ask a church worker.</p>
+      </div>
       <form id="mark-form" novalidate>
         <div id="svc-pick" class="field" hidden>
           <label for="svc-select">Which service?</label>
@@ -107,7 +112,7 @@
           <input id="m-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" required placeholder="e.g. 0801 234 5678" /></div>
         <button id="m-btn" type="submit" class="btn btn-primary btn-block">Mark present</button>
       </form>
-      <p class="muted" style="margin:16px 0 0;font-size:.9rem">Not registered yet? Please register first, or ask a church worker to help you.</p>
+      <p class="muted" style="margin:16px 0 0;font-size:.9rem">Not registered yet? <a href="index.html#register" style="color:var(--gold)">Register here</a>, or ask a church worker to help you.</p>
     </section>
 
     <!-- Done -->
@@ -160,6 +165,7 @@
           $("svc-pick").hidden = services.length < 2;
           $("svc-line").textContent = services[0].title + " · " + fmtDate(services[0].service_date);
           $("form-error").hidden = true;
+          $("not-found").hidden = true;
           show("v-form");
         } else if (d.state === "ended") {
           stop("This service has ended", "Marking is now closed. If you were present, please tell a church worker and they will help you.");
@@ -177,6 +183,7 @@
       ev.preventDefault();
       if (busy) return;
       $("form-error").hidden = true;
+      $("not-found").hidden = true;
       var name = $("m-name").value.trim(), phone = $("m-phone").value.trim();
       if (name.length < 2) { showError("Please type your full name."); $("m-name").focus(); return; }
       if (phone.replace(/\D/g, "").length < 7) { showError("Please type the phone number you registered with."); $("m-phone").focus(); return; }
@@ -193,7 +200,7 @@
         } else if (d.code === "ended") { stop("This service has ended", "Marking is now closed. If you were present, please tell a church worker and they will help you."); }
         else if (d.code === "no_service") { stop("No service yet", "Marking opens when a church worker starts today's service."); }
         else if (d.code === "ambiguous") { showError("More than one person matches. Please type your full name exactly as you registered, or ask a church worker."); }
-        else { showError("We could not find that name and phone number. Please check them and try again, or ask a church worker to help you."); }
+        else { $("not-found").hidden = false; $("not-found").scrollIntoView({ behavior: "smooth", block: "center" }); }
       } catch (e) { showError("Something went wrong. Please check your connection and try again."); }
       busy = false; $("m-btn").disabled = false; $("m-btn").textContent = "Mark present";
     });
