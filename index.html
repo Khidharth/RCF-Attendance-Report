@@ -1365,6 +1365,20 @@
             p_client_token: submissionToken
           });
 
+          // Already on the list: red message on the form (no green page, no WhatsApp card)
+          var dupText = (result.error && result.error.message) || "";
+          if (
+            (result.data && (result.data.already_registered === true || result.data.code === "already_registered")) ||
+            /already|duplicate/i.test(dupText)
+          ) {
+            showFormError(
+              "You have registered with us before, so please don't register again. " +
+              "Kindly meet any of our Follow-up workers for assistance."
+            );
+            setBusy(false);
+            return;
+          }
+
           if (
             result.error ||
             !result.data ||
